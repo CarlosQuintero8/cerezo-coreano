@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e9dfe1" />
+    <meta name="description" content="Un paseo 3D inmersivo bajo los cerezos en flor de Corea. Camina, siente la brisa y contempla la caída de los pétalos." />
+    <title>Bom — Un paseo entre cerezos</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main id="experience" aria-label="Simulación 3D de un paseo de cerezos coreanos">
+      <canvas id="scene" aria-label="Escena interactiva. Arrastra para mirar y usa W, A, S, D para caminar."></canvas>
+      <div class="scene-wash" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <div id="loading" class="loading-screen">
+        <div class="loading-blossom" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 29C18 25 14 14 20 8C27 2 34 12 32 29Z" fill="currentColor"/>
+            <path d="M34 31C37 17 48 12 54 19C60 26 51 34 34 31Z" fill="currentColor"/>
+            <path d="M34 34C48 36 52 47 45 53C38 59 30 50 34 34Z" fill="currentColor"/>
+            <path d="M30 34C27 48 16 52 10 45C4 38 13 30 30 34Z" fill="currentColor"/>
+            <path d="M30 30C16 34 7 27 10 18C13 10 25 14 30 30Z" fill="currentColor" opacity=".8"/>
+            <circle cx="32" cy="32" r="4" fill="#b88991"/>
+          </svg>
+        </div>
+        <p class="loading-korean">봄</p>
+        <p class="loading-title">La primavera está floreciendo</p>
+        <div class="loading-track"><span id="loading-progress"></span></div>
+      </div>
+
+      <header class="header interface">
+        <a class="brand" href="#" id="brand-home" aria-label="Volver al inicio del paseo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 18C11 16 9 9 13 5C17 2 22 8 20 18Z" fill="currentColor"/>
+              <path d="M22 19C23 10 30 7 34 11C38 16 32 21 22 19Z" fill="currentColor"/>
+              <path d="M22 22C31 22 35 29 31 33C26 37 21 31 22 22Z" fill="currentColor"/>
+              <path d="M18 22C17 31 10 34 6 30C2 25 8 20 18 22Z" fill="currentColor"/>
+              <path d="M18 19C9 22 4 17 6 12C9 7 16 10 18 19Z" fill="currentColor" opacity=".75"/>
+              <circle cx="20" cy="20" r="2.5" fill="#9f6f78"/>
+            </svg>
+          </span>
+          <span class="brand-type"><strong>bom</strong><small>봄 · PRIMAVERA</small></span>
+        </a>
+
+        <div class="location-tag">
+          <span class="location-dot"></span>
+          <span>JEJU, COREA DEL SUR</span>
+          <span class="location-coordinates">33.45° N &nbsp; 126.56° E</span>
+        </div>
+
+        <nav class="header-actions" aria-label="Opciones de la experiencia">
+          <button class="icon-button glass" id="sound-button" aria-label="Activar sonido ambiental" aria-pressed="false" data-tooltip="Sonido ambiental">
+            <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>
+          </button>
+          <button class="icon-button glass" id="capture-button" aria-label="Guardar una fotografía" data-tooltip="Guardar fotografía">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4 16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l1.5-3h5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+          <button class="icon-button glass" id="fullscreen-button" aria-label="Pantalla completa" data-tooltip="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+          </button>
+          <button class="icon-button glass" id="help-button" aria-label="Mostrar ayuda" data-tooltip="Cómo explorar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 0 1 4.65.8c0 1.7-2.35 2-2.35 3.7M12 17h.01"/></svg>
+          </button>
+        </nav>
+      </header>
+
+      <aside class="live-label interface"><span></span> SIMULACIÓN EN TIEMPO REAL</aside>
+
+      <section class="intro interface" id="intro">
+        <p class="eyebrow">UN MOMENTO, SOLO PARA TI</p>
+        <h1>Entre cerezos,<br /><em>el tiempo se detiene.</em></h1>
+        <p class="intro-copy">Camina bajo un cielo de flores.<br />Respira. La primavera ya está aquí.</p>
+      </section>
+
+      <div class="view-switcher interface glass" role="group" aria-label="Puntos de vista">
+        <button class="view-button active" data-view="walk" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="m9 22 1-7-2-3 1-4 3-1 3 4 3 1M13 22l-2-7m-3-6-3 4"/></svg>
+          Paseo
+        </button>
+        <button class="view-button" data-view="aerial" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+          Aérea
+        </button>
+        <button class="view-button" data-view="detail" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 5-5-5m5 1 5-5"/><path d="M12 10C6 10 5 5 7 3c3-1 5 2 5 7Zm0 0c6 0 7-5 5-7-3-1-5 2-5 7Z"/></svg>
+          Detalle
+        </button>
+      </div>
+
+      <section class="environment-panel interface glass" id="environment-panel" aria-label="Controles de ambiente">
+        <button class="panel-heading" id="panel-toggle" aria-expanded="true" aria-controls="environment-content">
+          <span><small>EL MOMENTO</small><strong>Una mañana de abril</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <div id="environment-content" class="environment-content">
+          <div class="season-row"><span><i></i> Floración plena</span><span>14 °C</span></div>
+          <div class="range-control">
+            <div class="range-label"><label for="petals-range">Caída de pétalos</label><output id="petals-value" for="petals-range">Suave</output></div>
+            <input id="petals-range" type="range" min="0" max="100" value="65" aria-label="Intensidad de caída de pétalos" />
+          </div>
+          <div class="range-control">
+            <div class="range-label"><label for="breeze-range">Brisa</label><output id="breeze-value" for="breeze-range">2.4 m/s</output></div>
+            <input id="breeze-range" type="range" min="0" max="100" value="35" aria-label="Intensidad de la brisa" />
+          </div>
+          <div class="time-control" role="group" aria-label="Momento del día">
+            <button data-time="dawn" aria-pressed="false"><span>◒</span>Alba</button>
+            <button data-time="day" class="active" aria-pressed="true"><span>☼</span>Día</button>
+            <button data-time="sunset" aria-pressed="false"><span>◐</span>Ocaso</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="walk-controls interface">
+        <div class="primary-controls">
+          <button class="tour-button" id="tour-button" aria-pressed="false">
+            <span class="tour-icon">
+              <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 9 6-9 6V6Z"/></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+            </span>
+            <span id="tour-label">Iniciar paseo</span>
+          </button>
+          <button class="icon-button reset-button glass" id="reset-button" aria-label="Volver al inicio" data-tooltip="Volver al inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+        <p class="control-hint"><span class="desktop-hint">Arrastra para mirar &nbsp;·&nbsp; <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para caminar &nbsp;·&nbsp; Rueda para avanzar</span><span class="mobile-hint">Arrastra para mirar &nbsp;·&nbsp; Usa las flechas para caminar</span></p>
+      </div>
+
+      <div class="mobile-movement interface" aria-label="Controles de movimiento móvil">
+        <button id="move-forward" aria-label="Caminar hacia adelante">↑</button>
+        <button id="move-backward" aria-label="Caminar hacia atrás">↓</button>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <dialog id="help-modal" class="help-modal">
+        <button id="close-help" class="modal-close icon-button" aria-label="Cerrar ayuda">×</button>
+        <p class="eyebrow">CÓMO EXPLORAR</p>
+        <h2>Tu propio ritmo.</h2>
+        <p>Recorre este pasillo de <em>Prunus × nudiflora</em>, el cerezo de Jeju, y detente donde quieras.</p>
+        <div class="help-grid">
+          <div><span>Arrastrar</span><strong>Mirar alrededor</strong></div>
+          <div><span>W A S D / Flechas</span><strong>Caminar libremente</strong></div>
+          <div><span>Rueda / Deslizar</span><strong>Avanzar y retroceder</strong></div>
+          <div><span>Espacio</span><strong>Iniciar o pausar el paseo</strong></div>
+          <div><span>H</span><strong>Ocultar la interfaz</strong></div>
+          <div><span>R</span><strong>Volver al inicio</strong></div>
+        </div>
+        <button class="modal-primary" id="start-exploring">Explorar el paseo <span>→</span></button>
+        <small>Experiencia 3D procedural · Los pétalos y la brisa responden a tus ajustes.</small>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
